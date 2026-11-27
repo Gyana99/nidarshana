@@ -1,0 +1,101 @@
+<app-page-banner
+  title="Infrastructure & Team"
+  eyebrow="Our capabilities"
+  subtitle="The people, workforce and technology that let us deliver complex projects with precision and safety."
+  [crumbs]="[{ label: 'Infrastructure & Team' }]"
+  [image]="bannerImage"
+/>
+
+<!-- Leadership -->
+<section class="section">
+  <div class="container lead-grid">
+    <div appReveal>
+      <span class="eyebrow">Leadership</span>
+      <h2>Directors</h2>
+      <p class="lead">
+        {{ company.name }} is led by its directors, who bring together technical leadership and financial stewardship.
+      </p>
+    </div>
+    <div class="leaders">
+      @for (d of company.directors; track d.name; let i = $index) {
+        <div class="leader" appReveal [revealDelay]="i * 120">
+          <span class="leader__avatar" aria-hidden="true">{{ initials(d.name) }}</span>
+          <div>
+            <h3>{{ d.name }}</h3>
+            <p>{{ d.role }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Workforce -->
+<section class="section section--ivory">
+  <div class="container">
+    <div class="section-head section-head--split" appReveal>
+      <div>
+        <span class="eyebrow">Workforce</span>
+        <h2>A deployable team of {{ grandTotal }} people</h2>
+        <p>Our in-house core team is supported by retained specialists and a skilled on-ground labour force.</p>
+      </div>
+    </div>
+    <div class="grid grid--3">
+      @for (g of groups; track g.title; let i = $index) {
+        <article class="wf" appReveal [revealDelay]="i * 100">
+          <header class="wf__head">
+            <span class="wf__ic"><app-icon [name]="g.icon" /></span>
+            <div>
+              <h3>{{ g.title }}</h3>
+              <p><strong>{{ g.total }}</strong> people</p>
+            </div>
+          </header>
+          <ul class="wf__rows">
+            @for (r of g.rows; track r.label) {
+              <li>
+                <div class="wf__row-top">
+                  <span>{{ r.label }}</span><strong>{{ r.n }}</strong>
+                </div>
+                <span class="wf__bar"><span [style.width.%]="r.pct"></span></span>
+              </li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Technology -->
+<section class="section">
+  <div class="container tech">
+    <div class="tech__media" appReveal>
+      <app-picture [image]="techImage" sizes="(min-width: 992px) 520px, 100vw" />
+      <div class="tech__badge">
+        <strong>BIM-first</strong>
+        <span>Design → model → build</span>
+      </div>
+    </div>
+    <div>
+      <div class="section-head" appReveal>
+        <span class="eyebrow">Technology &amp; tools</span>
+        <h2>Digital engineering on every project</h2>
+        <p>We integrate {{ company.tools.join(', ') }} to push the boundaries of modern construction.</p>
+      </div>
+      <div class="tech__list">
+        @for (t of tech; track t.title; let i = $index) {
+          <div class="tech__item" appReveal [revealDelay]="(i % 2) * 90">
+            <app-icon [name]="t.icon" />
+            <div>
+              <h3>{{ t.title }}</h3>
+              <p>{{ t.text }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-stats-band />
+<app-cta-band />

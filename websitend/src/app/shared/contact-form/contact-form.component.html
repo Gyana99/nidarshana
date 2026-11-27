@@ -1,0 +1,132 @@
+@if (status() === 'success') {
+  <div class="result result--ok" role="status" aria-live="polite">
+    <div class="result__icon"><app-icon name="check" [stroke]="2.5" /></div>
+    <h3>Thank you — your enquiry has been sent.</h3>
+    <p>Our team will review your project details and get back to you shortly.</p>
+    <button type="button" class="btn btn--outline" (click)="reset()">Send another enquiry</button>
+  </div>
+} @else {
+  <form class="enquiry" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="enquiry__grid">
+      <div class="field">
+        <label for="f-name">Full Name <span class="req" aria-hidden="true">*</span></label>
+        <input
+          id="f-name"
+          type="text"
+          formControlName="fullName"
+          autocomplete="name"
+          maxlength="150"
+          [class.is-invalid]="invalid('fullName')"
+          [attr.aria-invalid]="invalid('fullName')"
+          aria-describedby="e-name"
+          required
+        />
+        @if (invalid('fullName')) {
+          <span class="error" id="e-name">Please enter your full name.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
+        <input
+          id="f-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          inputmode="email"
+          [class.is-invalid]="invalid('email')"
+          [attr.aria-invalid]="invalid('email')"
+          aria-describedby="e-email"
+          required
+        />
+        @if (invalid('email')) {
+          <span class="error" id="e-email">Please enter a valid email address.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="f-phone">Phone Number <span class="req" aria-hidden="true">*</span></label>
+        <input
+          id="f-phone"
+          type="tel"
+          formControlName="phone"
+          autocomplete="tel-national"
+          inputmode="numeric"
+          maxlength="15"
+          (input)="digitsOnly($event)"
+          [class.is-invalid]="invalid('phone')"
+          [attr.aria-invalid]="invalid('phone')"
+          aria-describedby="e-phone"
+          required
+        />
+        @if (invalid('phone')) {
+          <span class="error" id="e-phone">Enter a valid phone number (10–15 digits).</span>
+        } @else {
+          <span class="hint" id="e-phone">Digits only, e.g. 9876543210</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="f-service">Service Interested In</label>
+        <select id="f-service" formControlName="service">
+          <option value="">Select a service</option>
+          @for (s of services; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field field--full">
+        <label for="f-location">Project Location</label>
+        <input id="f-location" type="text" formControlName="location" maxlength="120" placeholder="City / district / site address" />
+      </div>
+
+      <div class="field field--full">
+        <label for="f-message">Message <span class="req" aria-hidden="true">*</span></label>
+        <textarea
+          id="f-message"
+          rows="5"
+          formControlName="message"
+          [attr.maxlength]="messageMax"
+          placeholder="Briefly describe your project, scope and timeline"
+          [class.is-invalid]="invalid('message')"
+          [attr.aria-invalid]="invalid('message')"
+          aria-describedby="e-message c-message"
+          required
+        ></textarea>
+        <div class="field__meta">
+          @if (invalid('message')) {
+            <span class="error" id="e-message">Please tell us a little about your project (at least 10 characters).</span>
+          }
+          <span class="hint count" id="c-message">{{ form.controls.message.value.length }}/{{ messageMax }}</span>
+        </div>
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label for="f-website">Leave this field empty</label>
+        <input id="f-website" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+      </div>
+    </div>
+
+    @if (status() === 'error') {
+      <div class="result result--err" role="alert">
+        <strong>Your enquiry was not sent.</strong> {{ feedback() }}
+        You can also reach us at
+        <a [href]="company.phones[0].href">{{ company.phones[0].display }}</a> or
+        <a [href]="'mailto:' + company.emails[0]">{{ company.emails[0] }}</a>
+        / <a [href]="'mailto:' + company.emails[1]">{{ company.emails[1] }}</a>.
+      </div>
+    }
+
+    <div class="enquiry__foot">
+      <p class="hint">Fields marked <span class="req">*</span> are required. We use your details only to respond to your enquiry.</p>
+      <button type="submit" class="btn" [disabled]="status() === 'sending'">
+        @if (status() === 'sending') {
+          <span class="spinner" aria-hidden="true"></span> Sending…
+        } @else {
+          Send Enquiry <app-icon name="arrow" />
+        }
+      </button>
+    </div>
+  </form>
+}
