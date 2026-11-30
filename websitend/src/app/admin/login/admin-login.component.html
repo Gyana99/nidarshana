@@ -1,0 +1,87 @@
+<div class="login">
+  <main class="login__card adm-card">
+    <div class="login__brand">
+      <img src="/images/logo-192.webp" width="72" height="72" alt="Nidarshan Technoproject logo" />
+      <div>
+        <strong>Nidarshan Technoproject</strong>
+        <span>Admin Panel</span>
+      </div>
+    </div>
+
+    <h1 class="login__title">Admin Login</h1>
+    <p class="login__sub">Sign in with your administrator credentials.</p>
+
+    @if (expired && !error()) {
+      <div class="adm-alert adm-alert--info" role="status">
+        <app-icon name="alert" /> Your session has ended. Please log in again.
+      </div>
+    }
+    @if (error()) {
+      <div class="adm-alert" role="alert"><app-icon name="alert" /> {{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="login__form">
+      <div class="adm-field">
+        <label for="a-username">User ID</label>
+        <div class="login__control">
+          <app-icon name="user" />
+          <input
+            id="a-username"
+            class="adm-input"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="100"
+            [class.is-invalid]="invalid('username')"
+            [attr.aria-invalid]="invalid('username')"
+            aria-describedby="a-username-err"
+          />
+        </div>
+        @if (invalid('username')) {
+          <span class="adm-error" id="a-username-err">User ID is required.</span>
+        }
+      </div>
+
+      <div class="adm-field">
+        <label for="a-password">Password</label>
+        <div class="login__control">
+          <app-icon name="lock" />
+          <input
+            id="a-password"
+            class="adm-input"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            maxlength="255"
+            [class.is-invalid]="invalid('password')"
+            [attr.aria-invalid]="invalid('password')"
+            aria-describedby="a-password-err"
+          />
+          <button
+            type="button"
+            class="login__toggle"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword()"
+          >
+            <app-icon [name]="showPassword() ? 'eyeOff' : 'eye'" />
+          </button>
+        </div>
+        @if (invalid('password')) {
+          <span class="adm-error" id="a-password-err">Password is required.</span>
+        }
+      </div>
+
+      <button type="submit" class="adm-btn adm-btn--block login__submit" [disabled]="loading()">
+        @if (loading()) {
+          <span class="adm-spinner" aria-hidden="true"></span> Signing in…
+        } @else {
+          Login
+        }
+      </button>
+    </form>
+  </main>
+  <p class="login__foot">© {{ year }} Nidarshan Technoproject Pvt. Ltd. · Authorised personnel only</p>
+</div>

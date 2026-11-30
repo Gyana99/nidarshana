@@ -23,6 +23,8 @@ export const routes: Routes = [
     path: 'privacy-policy',
     loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent),
   },
+  // Admin panel (client-rendered, protected). Not listed in the sitemap.
+  { path: 'admin', loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES) },
   { path: '404', loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent) },
   // Legacy URLs from the previous site
   { path: 'career', redirectTo: 'contact-us' },

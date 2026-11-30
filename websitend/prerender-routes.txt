@@ -27,3 +27,4 @@
 /projects/debrigarh-resort
 /projects/daringbadi-resort-museum
 /404
+/admin/login

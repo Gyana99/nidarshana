@@ -12,6 +12,8 @@ class ContactUs extends Model
         'full_name',
         'mobile_no',
         'email',
+        'service',
+        'location',
         'message'
     ];
 }

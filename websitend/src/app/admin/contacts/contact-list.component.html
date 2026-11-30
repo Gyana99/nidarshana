@@ -1,0 +1,181 @@
+<div class="page-head">
+  <div>
+    <h2 class="adm-page-title">Contact Details</h2>
+    <p class="muted">Enquiries submitted through the website's Contact Us form.</p>
+  </div>
+  <div class="total adm-card" aria-live="polite">
+    <app-icon name="inbox" />
+    <span>
+      <small>Total enquiries</small>
+      <strong>{{ meta() ? (meta()!.overall_total | number) : '—' }}</strong>
+    </span>
+  </div>
+</div>
+
+<section class="adm-card panel">
+  <form class="filters" (submit)="$event.preventDefault()" role="search">
+    <div class="adm-field filters__search">
+      <label for="c-search">Search</label>
+      <div class="search-box">
+        <app-icon name="search" />
+        <input
+          id="c-search"
+          class="adm-input"
+          type="search"
+          maxlength="100"
+          placeholder="Name, email, phone or subject"
+          [value]="searchText()"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </div>
+    </div>
+    <div class="adm-field">
+      <label for="c-from">From date</label>
+      <input
+        id="c-from"
+        class="adm-input"
+        type="date"
+        [value]="query().from"
+        [max]="query().to || null"
+        (change)="setFrom($any($event.target).value)"
+      />
+    </div>
+    <div class="adm-field">
+      <label for="c-to">To date</label>
+      <input
+        id="c-to"
+        class="adm-input"
+        type="date"
+        [value]="query().to"
+        [min]="query().from || null"
+        (change)="setTo($any($event.target).value)"
+      />
+    </div>
+    <div class="filters__actions">
+      <button type="button" class="adm-btn adm-btn--ghost" (click)="clearFilters()" [disabled]="!hasFilters()">Reset</button>
+    </div>
+  </form>
+
+  <div class="toolbar">
+    <p class="muted" aria-live="polite">
+      @if (meta(); as m) {
+        @if (m.total) {
+          Showing <strong>{{ m.from }}–{{ m.to }}</strong> of <strong>{{ m.total | number }}</strong>
+          {{ hasFilters() ? 'matching ' : '' }}enquiries
+        }
+      }
+    </p>
+    <label class="page-size">
+      Rows per page
+      <select class="adm-input" [value]="query().perPage" (change)="setPageSize($any($event.target).value)">
+        @for (s of pageSizes; track s) {
+          <option [value]="s" [selected]="s === query().perPage">{{ s }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (error()) {
+    <div class="adm-alert state" role="alert">
+      <app-icon name="alert" />
+      <span>{{ error() }}</span>
+      <button type="button" class="adm-btn adm-btn--sm retry" (click)="retry()">Retry</button>
+    </div>
+  }
+
+  <div class="table-wrap" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <div class="loader" role="status"><span class="adm-spinner adm-spinner--lg"></span><span>Loading enquiries…</span></div>
+    }
+
+    @if (!error() && !loading() && rows().length === 0) {
+      <div class="empty">
+        <app-icon name="inbox" />
+        @if (hasFilters()) {
+          <strong>No enquiries match your filters.</strong>
+          <p>Try a different search term or date range.</p>
+          <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="clearFilters()">Clear filters</button>
+        } @else {
+          <strong>No enquiries yet.</strong>
+          <p>Submissions from the Contact Us form will appear here.</p>
+        }
+      </div>
+    }
+
+    @if (rows().length) {
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Sl. No.</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email ID</th>
+            <th scope="col">Phone Number</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Message</th>
+            <th scope="col">Submitted Date &amp; Time</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of rows(); track c.id) {
+            <tr>
+              <td data-label="Sl. No.">{{ c.sl_no }}</td>
+              <td data-label="Name" class="strong">{{ c.name }}</td>
+              <td data-label="Email ID"><a [href]="'mailto:' + c.email">{{ c.email }}</a></td>
+              <td data-label="Phone Number"><a [href]="'tel:' + c.phone">{{ c.phone }}</a></td>
+              <td data-label="Subject">{{ c.service || '—' }}</td>
+              <td data-label="Message" class="msg" [title]="c.message_preview">{{ c.message_preview }}</td>
+              <td data-label="Submitted" class="nowrap">{{ c.created_at | date: dateFormat }}</td>
+              <td data-label="Action">
+                <button
+                  type="button"
+                  class="adm-btn adm-btn--ghost adm-btn--sm"
+                  (click)="selectedId.set(c.id)"
+                  [attr.aria-label]="'View enquiry from ' + c.name"
+                >
+                  <app-icon name="eye" /> View
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (meta(); as m) {
+    @if (m.last_page > 1) {
+      <nav class="pager" aria-label="Pagination">
+        <button type="button" class="adm-icon-btn" (click)="goTo(m.page - 1)" [disabled]="m.page === 1 || loading()" aria-label="Previous page">
+          <app-icon name="chevronLeft" />
+        </button>
+        @for (p of pages(); track p) {
+          <button
+            type="button"
+            class="pager__num"
+            [class.is-current]="p === m.page"
+            [attr.aria-current]="p === m.page ? 'page' : null"
+            [disabled]="loading()"
+            (click)="goTo(p)"
+          >
+            {{ p }}
+          </button>
+        }
+        <button
+          type="button"
+          class="adm-icon-btn"
+          (click)="goTo(m.page + 1)"
+          [disabled]="m.page === m.last_page || loading()"
+          aria-label="Next page"
+        >
+          <app-icon name="chevronRight" />
+        </button>
+        <span class="muted pager__info">Page {{ m.page }} of {{ m.last_page }}</span>
+      </nav>
+    }
+  }
+</section>
+
+@if (selectedId(); as id) {
+  <app-contact-detail-modal [contactId]="id" (closed)="selectedId.set(null)" />
+}

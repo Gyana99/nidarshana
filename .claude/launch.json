@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "websitend", "start", "--", "--port", "4200"],
       "port": 4200
+    },
+    {
+      "name": "ntpl-api",
+      "runtimeExecutable": "E:/Xampp/php/php.exe",
+      "runtimeArgs": ["-S", "localhost:8000", "-t", "ntpl-api/public"],
+      "port": 8000
     }
   ]
 }

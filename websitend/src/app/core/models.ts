@@ -27,7 +27,19 @@ export type IconName =
   | 'search'
   | 'check'
   | 'calendar'
-  | 'briefcase';
+  | 'briefcase'
+  // admin panel
+  | 'menu'
+  | 'logout'
+  | 'user'
+  | 'eye'
+  | 'eyeOff'
+  | 'close'
+  | 'chevronLeft'
+  | 'chevronRight'
+  | 'alert'
+  | 'inbox'
+  | 'lock';
 
 /** Responsive image generated into /public/images as `<base>-<width>.{avif,webp}`. */
 export interface ResponsiveImage {

@@ -1,0 +1,240 @@
+@use 'tokens' as *;
+
+$side-w: 248px;
+$side-w-collapsed: 72px;
+$top-h: 64px;
+
+.shell {
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: $side-w;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy-700);
+  color: rgba(255, 255, 255, 0.8);
+  transition: width 0.2s var(--ease), transform 0.2s var(--ease);
+  overflow-x: hidden;
+}
+
+.side__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: $top-h;
+  padding: 0 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #fff;
+    padding: 3px;
+  }
+}
+.side__brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  white-space: nowrap;
+  strong {
+    color: #fff;
+    font-family: $font-display;
+    font-size: 1.02rem;
+  }
+  small {
+    color: var(--orange);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+}
+
+.side__nav {
+  padding: 1rem 0.75rem;
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-left: 3px solid transparent;
+    &:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+    &.is-active {
+      background: rgba(244, 123, 32, 0.14);
+      border-left-color: var(--orange);
+      color: #fff;
+      app-icon {
+        color: var(--orange);
+      }
+    }
+  }
+}
+
+/* ---------- Main column ---------- */
+.main {
+  margin-left: $side-w;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.2s var(--ease);
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: $top-h;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem 0 0.75rem;
+  background: #fff;
+  border-bottom: 1px solid var(--adm-border);
+}
+.top__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top__user {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.top__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+.top__name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  strong {
+    font-size: 0.88rem;
+    color: var(--navy);
+  }
+  small {
+    color: var(--adm-muted);
+    font-size: 0.76rem;
+  }
+}
+
+.content {
+  flex: 1;
+  padding: 1.5rem;
+  outline: none;
+}
+
+.backdrop {
+  display: none;
+}
+
+/* ---------- Collapsed (desktop) ---------- */
+.shell--collapsed {
+  .side {
+    width: $side-w-collapsed;
+  }
+  .side__brand {
+    padding: 0 1rem;
+  }
+  .side__brand-text,
+  .side__label {
+    display: none;
+  }
+  .side__nav a {
+    justify-content: center;
+    padding: 0.55rem;
+  }
+  .main {
+    margin-left: $side-w-collapsed;
+  }
+}
+
+/* ---------- Tablet & mobile: off-canvas sidebar ---------- */
+@include down($bp-lg) {
+  .shell .side,
+  .shell--collapsed .side {
+    width: $side-w;
+    transform: translateX(-100%);
+  }
+  .shell--collapsed {
+    .side__brand-text,
+    .side__label {
+      display: flex;
+    }
+    .side__nav a {
+      justify-content: flex-start;
+      padding: 0.55rem 0.8rem;
+    }
+  }
+  .shell .main,
+  .shell--collapsed .main {
+    margin-left: 0;
+  }
+  .shell--mobile-open {
+    .side {
+      transform: none;
+      box-shadow: var(--shadow-lg);
+    }
+    .backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(14, 29, 45, 0.45);
+    }
+  }
+}
+
+@include down($bp-md) {
+  .content {
+    padding: 1rem;
+  }
+  .top {
+    padding-right: 0.75rem;
+  }
+  .top__name,
+  .top__logout-text {
+    display: none;
+  }
+}
+
+@include reduced-motion {
+  .side,
+  .main {
+    transition: none;
+  }
+}

@@ -24,10 +24,9 @@ export const BACKEND_MESSAGE_MAX = 1000;
 /**
  * Integration layer for the contact form.
  *
- * Talks to the existing Lumen API in `/ntpl-api` (POST {apiurl}contact-us) which expects an
- * AES-encrypted payload with { full_name, mobile_no, email, message }. The redesigned form
- * also collects "service" and "project location"; until the API/DB gain those columns they
- * are prepended to `message` so nothing the visitor typed is lost.
+ * Talks to the Lumen API in `/ntpl-api` (POST {apiurl}contact-us) which expects an
+ * AES-encrypted payload with { full_name, mobile_no, email, service, location, message }.
+ * Each enquiry is stored in the `contact_us` table and listed in the admin panel.
  */
 @Injectable({ providedIn: 'root' })
 export class EnquiryService {
@@ -39,7 +38,9 @@ export class EnquiryService {
       full_name: enquiry.fullName.trim(),
       mobile_no: enquiry.phone.trim(),
       email: enquiry.email.trim(),
-      message: EnquiryService.composeMessage(enquiry),
+      service: enquiry.service.trim(),
+      location: enquiry.location.trim(),
+      message: enquiry.message.trim(),
     };
     return this.http
       .post<{ status: boolean; message: unknown }>(API_ENDPOINTS.CONTACT_US, { data: this.crypto.encrypt(body) })
@@ -49,12 +50,5 @@ export class EnquiryService {
           message: typeof res?.message === 'string' ? res.message : 'Thank you — your enquiry has been received.',
         })),
       );
-  }
-
-  static composeMessage(e: Pick<Enquiry, 'service' | 'location' | 'message'>): string {
-    const meta = [e.service && `Service: ${e.service}`, e.location && `Project location: ${e.location.trim()}`]
-      .filter(Boolean)
-      .join(' | ');
-    return (meta ? `[${meta}]\n\n` : '') + e.message.trim();
   }
 }

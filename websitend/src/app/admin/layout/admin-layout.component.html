@@ -1,0 +1,65 @@
+<div class="shell" [class.shell--collapsed]="collapsed()" [class.shell--mobile-open]="mobileOpen()">
+  <aside class="side" id="admin-sidebar" aria-label="Admin navigation">
+    <a class="side__brand" routerLink="/admin/contacts" title="Nidarshan Technoproject — Admin">
+      <img src="/images/logo-96.webp" width="40" height="40" alt="" />
+      <span class="side__brand-text"><strong>Nidarshan</strong><small>Admin Panel</small></span>
+    </a>
+
+    <nav class="side__nav">
+      <ul>
+        @for (item of nav; track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="is-active"
+              #rla="routerLinkActive"
+              [attr.aria-current]="rla.isActive ? 'page' : null"
+              [attr.title]="collapsed() ? item.label : null"
+            >
+              <app-icon [name]="item.icon" />
+              <span class="side__label">{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="backdrop" (click)="closeMobile()" aria-hidden="true"></div>
+
+  <div class="main">
+    <header class="top">
+      <button
+        type="button"
+        class="adm-icon-btn"
+        (click)="toggleSidebar()"
+        aria-controls="admin-sidebar"
+        [attr.aria-expanded]="mobileOpen() || !collapsed()"
+        aria-label="Toggle sidebar"
+      >
+        <app-icon name="menu" />
+      </button>
+      <h1 class="top__title">{{ heading() }}</h1>
+
+      <div class="top__user">
+        <span class="top__avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="top__name">
+          <strong>{{ admin()?.name }}</strong>
+          <small>{{ admin()?.username }}</small>
+        </span>
+        <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" (click)="logout()" [disabled]="loggingOut()">
+          @if (loggingOut()) {
+            <span class="adm-spinner" aria-hidden="true"></span>
+          } @else {
+            <app-icon name="logout" />
+          }
+          <span class="top__logout-text">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="admin-main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>

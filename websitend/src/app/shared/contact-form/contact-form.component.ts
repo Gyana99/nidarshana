@@ -100,6 +100,7 @@ export class ContactFormComponent {
   private describe(err: HttpErrorResponse): string {
     if (err.status === 0) return 'We could not reach our server. Please check your connection and try again.';
     if (err.status === 422) return 'Some details were not accepted. Please review the form and try again.';
+    if (err.status === 429) return 'Too many enquiries were sent from your network. Please try again in a few minutes.';
     return 'Something went wrong while sending your enquiry. Please try again shortly.';
   }
 }

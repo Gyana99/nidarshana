@@ -61,6 +61,7 @@ $app->singleton(
 
 $app->configure('app');
 $app->configure('view');
+$app->configure('admin');
 
 /*
 |--------------------------------------------------------------------------
@@ -81,6 +82,7 @@ $app->middleware([
 $app->routeMiddleware([
     'auth' => App\Http\Middleware\Authenticate::class,
     'decrypt' => App\Http\Middleware\DecryptRequestMiddleware::class,
+    'admin.auth' => App\Http\Middleware\AdminAuthenticate::class,
 ]);
 
 /*

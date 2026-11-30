@@ -6,13 +6,11 @@ use Closure;
 
 class DecryptRequestMiddleware
 {
-    private $key = 'NidarshanTech012';
-
     public function handle($request, Closure $next)
     {
         $encryptedData = $request->input('data');
 
-        if (!$encryptedData) {
+        if (!$encryptedData || !is_string($encryptedData)) {
             return response()->json([
                 'status' => false,
                 'message' => 'Encrypted data missing'
@@ -22,16 +20,19 @@ class DecryptRequestMiddleware
         $decrypted = openssl_decrypt(
             base64_decode($encryptedData),
             'AES-128-ECB',
-            $this->key,
+            config('admin.contact_payload_key'),
             OPENSSL_RAW_DATA
         );
 
-        // dd([
-        //     'encrypted' => $encryptedData,
-        //     'key' => $this->key,
-        //     'decoded' =>  $decrypted
-        // ]);
-        $data = json_decode($decrypted, true);
+        $data = $decrypted === false ? null : json_decode($decrypted, true);
+
+        if (!is_array($data)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid request payload'
+            ], 400);
+        }
+
         $request->merge([
             'decrypted_data' => $data
         ]);

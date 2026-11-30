@@ -1,0 +1,193 @@
+@use 'tokens' as *;
+
+// Shared admin primitives. Everything is scoped under `.adm` (the admin root host).
+.adm {
+  --adm-bg: #f3f5f7;
+  --adm-surface: #fff;
+  --adm-border: #dfe3e8;
+  --adm-text: #{$ink};
+  --adm-muted: #{$muted};
+  --adm-danger: #b42318;
+  --adm-danger-bg: #fef3f2;
+  --adm-radius: 10px;
+  display: block;
+  min-height: 100vh;
+  background: var(--adm-bg);
+  color: var(--adm-text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+
+  .adm-page-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0 0 0.25rem;
+  }
+
+  .adm-card {
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  // Buttons
+  .adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--orange);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+
+    &:hover:not(:disabled) {
+      background: var(--orange-600);
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+  .adm-btn--ghost {
+    background: var(--adm-surface);
+    color: var(--navy);
+    border-color: var(--adm-border);
+    &:hover:not(:disabled) {
+      background: #eef1f4;
+    }
+  }
+  .adm-btn--sm {
+    min-height: 32px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.82rem;
+  }
+  .adm-btn--block {
+    width: 100%;
+  }
+  .adm-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1.1rem;
+    &:hover {
+      background: rgba(20, 40, 61, 0.07);
+    }
+  }
+
+  // Form controls
+  .adm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    label {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--navy);
+    }
+  }
+  .adm-input {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--adm-border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.92rem;
+    &:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(20, 40, 61, 0.12);
+    }
+    &.is-invalid {
+      border-color: var(--adm-danger);
+    }
+  }
+  .adm-error {
+    color: var(--adm-danger);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .adm-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    background: var(--adm-danger-bg);
+    color: var(--adm-danger);
+    border: 1px solid #fecdca;
+    font-weight: 600;
+    font-size: 0.88rem;
+    app-icon {
+      margin-top: 0.1rem;
+    }
+  }
+  .adm-alert--info {
+    background: #eef4fb;
+    color: var(--navy);
+    border-color: #cfdcec;
+  }
+
+  .adm-spinner {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: adm-spin 0.7s linear infinite;
+  }
+  .adm-spinner--lg {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-width: 3px;
+    color: var(--orange);
+  }
+
+  .adm-boot {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--adm-muted);
+    font-weight: 600;
+  }
+
+  .adm-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@keyframes adm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

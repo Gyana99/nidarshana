@@ -18,6 +18,9 @@ ErrorDocument 404 /404/index.html
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
+  # Admin panel: all /admin/* URLs are client-side routes served by the prerendered admin shell
+  RewriteRule ^admin(/.*)?$ admin/login/index.html [L]
+
   # Anything else is a genuine 404 (prerendered not-found page, real 404 status)
   RewriteRule ^ - [R=404,L]
 </IfModule>

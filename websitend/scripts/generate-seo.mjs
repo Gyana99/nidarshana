@@ -18,7 +18,11 @@ const pages = [
   ...slugs('projects.ts').map((s) => [`/projects/${s}`, '0.6', 'yearly']),
 ];
 
-writeFileSync(new URL('../prerender-routes.txt', import.meta.url), [...pages.map(([p]) => p), '/404'].join('\n') + '\n');
+// '/admin/login' is prerendered as the client-side admin shell (see public/.htaccess); it is not in the sitemap.
+writeFileSync(
+  new URL('../prerender-routes.txt', import.meta.url),
+  [...pages.map(([p]) => p), '/404', '/admin/login'].join('\n') + '\n',
+);
 
 const today = new Date().toISOString().slice(0, 10);
 const xml =

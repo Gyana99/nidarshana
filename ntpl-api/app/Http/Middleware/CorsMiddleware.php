@@ -3,32 +3,45 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
+/**
+ * CORS headers. Allowed origins come from CORS_ALLOWED_ORIGINS (comma separated, or "*").
+ */
 class CorsMiddleware
 {
     public function handle($request, Closure $next)
     {
+        $headers = $this->headers($request->headers->get('Origin'));
+
         if ($request->getMethod() === 'OPTIONS') {
-            return response('', 200)
-                ->header('Access-Control-Allow-Origin', '*')
-                ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-                ->header('Access-Control-Allow-Headers', 'Origin, Content-Type, Accept, Authorization');
+            $response = response('', 200);
+        } else {
+            $response = $next($request);
         }
 
-        $response = $next($request);
-
-        if ($response instanceof BinaryFileResponse) {
-            $response->headers->set('Access-Control-Allow-Origin', '*');
-            $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-            $response->headers->set('Access-Control-Allow-Headers', 'Origin, Content-Type, Accept, Authorization');
-
-            return $response;
+        foreach ($headers as $name => $value) {
+            $response->headers->set($name, $value);
         }
 
-        return $response
-            ->header('Access-Control-Allow-Origin', '*')
-            ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-            ->header('Access-Control-Allow-Headers', 'Origin, Content-Type, Accept, Authorization');
+        return $response;
+    }
+
+    private function headers(?string $origin): array
+    {
+        $allowed = array_filter(array_map('trim', explode(',', (string) config('admin.cors_allowed_origins', '*'))));
+
+        $headers = [
+            'Access-Control-Allow-Methods' => 'GET, POST, PUT, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers' => 'Origin, Content-Type, Accept, Authorization',
+        ];
+
+        if (empty($allowed) || in_array('*', $allowed, true)) {
+            $headers['Access-Control-Allow-Origin'] = '*';
+        } elseif ($origin && in_array($origin, $allowed, true)) {
+            $headers['Access-Control-Allow-Origin'] = $origin;
+            $headers['Vary'] = 'Origin';
+        }
+
+        return $headers;
     }
 }
